@@ -10,11 +10,37 @@ import { Queue } from "bullmq";
 
 export const NOME_FILA_LEMBRETES = "lembretes";
 
-/** Conexão Redis do docker-compose (porta 6380); override por env se preciso. */
-export const conexaoRedis = {
-  host: process.env.REDIS_HOST ?? "127.0.0.1",
-  port: Number(process.env.REDIS_PORT ?? 6380),
+/**
+ * Conexão Redis. Em produção (EasyPanel) o Redis exige AUTH e vem como uma URL
+ * única — use `REDIS_URL` (redis://default:senha@host:porta; rediss:// liga TLS).
+ * Em dev cai no host/porta do docker-compose (6380), com REDIS_PASSWORD opcional.
+ */
+type OpcoesRedis = {
+  host: string;
+  port: number;
+  username?: string;
+  password?: string;
+  tls?: Record<string, never>;
 };
+
+function opcoesRedis(): OpcoesRedis {
+  const url = process.env.REDIS_URL?.trim();
+  if (url) {
+    const u = new URL(url);
+    const opts: OpcoesRedis = { host: u.hostname, port: Number(u.port || 6379) };
+    if (u.username) opts.username = decodeURIComponent(u.username);
+    if (u.password) opts.password = decodeURIComponent(u.password);
+    if (u.protocol === "rediss:") opts.tls = {};
+    return opts;
+  }
+  return {
+    host: process.env.REDIS_HOST ?? "127.0.0.1",
+    port: Number(process.env.REDIS_PORT ?? 6380),
+    password: process.env.REDIS_PASSWORD || undefined,
+  };
+}
+
+export const conexaoRedis = opcoesRedis();
 
 /**
  * Conexão do PRODUTOR (actions que enfileiram): FALHA RÁPIDO se o Redis estiver

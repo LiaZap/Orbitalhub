@@ -69,6 +69,20 @@ export const MARCAS: Readonly<Record<string, MarcaTenant>> = {
 /** Marca da conta demo (Merlos). Fallback quando o slug nao existe. */
 export const MARCA_PADRAO = MARCAS.merlos!;
 
+/**
+ * Marca da PLATAFORMA (Orbital Hub). O login e UNICO e institucional: todos os
+ * clientes entram pelo mesmo portal Orbital Hub e a identidade do cliente (logo,
+ * nome) aparece DEPOIS do login, no shell do portal (sidebar/topbar).
+ */
+export const MARCA_ORBITAL: MarcaTenant = {
+  slug: "orbital",
+  nome: "Orbital Hub",
+  monograma: "O",
+  segmento: "Plataforma de gestão",
+  tagline: "Toda a sua operação, em uma só órbita.",
+  subtitulo: "Atendimento, vendas, equipe e financeiro — o centro de controle do seu negócio.",
+};
+
 /** Resolve a marca do login pelo slug do tenant (default: Merlos). */
 export function marcaDoTenant(slug?: string): MarcaTenant {
   const chave = slug?.trim().toLowerCase() ?? "";

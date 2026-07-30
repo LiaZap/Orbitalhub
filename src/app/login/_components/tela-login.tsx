@@ -155,19 +155,12 @@ export function TelaLogin({ marca }: { marca: MarcaTenant }) {
             Não tem conta?{" "}
             <button
               type="button"
-              onClick={() => toast(`Peça um convite ao administrador da ${marca.nome}.`, "primario")}
+              onClick={() => toast("Peça um convite ao seu administrador para receber acesso.", "primario")}
               className="rounded-controle font-semibold text-txt-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ciano focus-visible:outline-offset-2"
             >
               Criar conta
             </button>
           </p>
-
-          <div className="mt-10 flex items-center justify-center gap-1.5 text-[10.5px] text-txt-muted">
-            Powered by
-            <Image src="/marca/orbital-mark-light.png" alt="" width={13} height={13} className="so-tema-escuro h-3 w-auto opacity-70" />
-            <Image src="/marca/orbital-mark-dark.png" alt="" width={13} height={13} className="so-tema-claro h-3 w-auto opacity-70" />
-            <span className="font-display text-[10.5px] font-bold text-txt-primary opacity-70">ORBITAL</span>
-          </div>
         </form>
       </section>
     </main>

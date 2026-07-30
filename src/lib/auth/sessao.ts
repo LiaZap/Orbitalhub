@@ -35,7 +35,11 @@ export async function getSessao(): Promise<Sessao | null> {
     .limit(1);
   if (!c) return null;
 
-  const papel: Papel = PAPEL_DO_LABEL[(u.papel ?? "Vendedor") as PapelLabel] ?? "vendedor";
+  // "Equipe Orbital" (admin da agência) não é papel do portal do cliente — mapeia
+  // direto p/ "orbital" (Central Orbital). Os demais vêm do rótulo do banco.
+  const rotulo = u.papel ?? "Vendedor";
+  const papel: Papel =
+    rotulo === "Equipe Orbital" ? "orbital" : (PAPEL_DO_LABEL[rotulo as PapelLabel] ?? "vendedor");
   const conta: Conta = {
     id: c.id,
     nome: c.nome,

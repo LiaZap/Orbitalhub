@@ -1,27 +1,20 @@
 import type { Metadata } from "next";
 
-import { marcaDoTenant } from "@/lib/mocks/contas";
+import { MARCA_ORBITAL } from "@/lib/mocks/contas";
 import { TelaLogin } from "./_components/tela-login";
 
 /**
  * Login (SERVER). Fica FORA do grupo (portal): usa o layout raiz, sem
  * sidebar/topbar. Acesso publico — nao ha RBAC aqui.
  *
- * White-label: a MARCA (logo, nome, tagline) vem do TENANT. Aqui o tenant e
- * resolvido pelo slug `?conta=`; em producao vem do DOMINIO do cliente
- * (ex.: hub.merlosstore.com -> Merlos). Cada cliente ve o proprio login.
+ * Institucional: a marca e UNICA (Orbital Hub, a plataforma). Todos os clientes
+ * entram pelo mesmo portal; a identidade do CLIENTE (logo, nome) aparece so
+ * DEPOIS do login, no shell do portal (sidebar/topbar).
  */
 export const metadata: Metadata = {
-  title: "Entrar",
+  title: "Entrar · Orbital Hub",
 };
 
-export default async function LoginPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ conta?: string }>;
-}) {
-  const { conta } = await searchParams;
-  const marca = marcaDoTenant(conta);
-
-  return <TelaLogin marca={marca} />;
+export default function LoginPage() {
+  return <TelaLogin marca={MARCA_ORBITAL} />;
 }

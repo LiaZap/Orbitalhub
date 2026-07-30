@@ -1,0 +1,1 @@
+ALTER TABLE "contas_empresas" ADD COLUMN "chave" text;

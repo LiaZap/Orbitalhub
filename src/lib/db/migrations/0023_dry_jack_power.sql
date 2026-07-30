@@ -1,0 +1,1 @@
+ALTER TABLE "contas_tema" ADD COLUMN "logo" text;

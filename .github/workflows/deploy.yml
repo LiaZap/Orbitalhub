@@ -1,0 +1,151 @@
+# CI/CD — Estrutura Base
+#
+# Logica (espelha o CLAUDE.md):
+#   push em `develop` -> CI -> Deploy HML (Homologacao)
+#   push em `master`  -> CI -> Deploy PRD (Producao), com BACKUP do banco antes
+#
+# Pipeline obrigatorio: Lint -> Type Check -> Testes -> Build -> Deploy (SSH VPS).
+#
+# Secrets necessarios (configurar em Settings > Secrets and variables > Actions,
+# preferencialmente por Environment `hml` e `prd`):
+#   HML_SSH_HOST / HML_SSH_USER / HML_SSH_KEY / HML_KNOWN_HOSTS / HML_APP_DIR
+#   PRD_SSH_HOST / PRD_SSH_USER / PRD_SSH_KEY / PRD_KNOWN_HOSTS / PRD_APP_DIR
+#   PRD_DATABASE_URL   (string de conexao usada no pg_dump antes do deploy PRD)
+#
+# OBS: este e o pipeline-template da base. Ele assume os scripts npm padrao
+# (`lint`, `test`, `build`) e `tsc`. Eles passam a existir quando a app Next.js
+# for adicionada em `src/` com seu package.json.
+
+name: CI/CD
+
+on:
+  push:
+    branches: [develop, master]
+  workflow_dispatch:
+
+# Evita dois deploys simultaneos no mesmo ambiente.
+concurrency:
+  group: cicd-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # 1) CI — roda em TODA push (develop e master)
+  # ---------------------------------------------------------------------------
+  ci:
+    name: Lint + Type Check + Testes + Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type Check
+        run: npx tsc --noEmit
+
+      - name: Testes
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+  # ---------------------------------------------------------------------------
+  # 2) Deploy HML — somente branch develop
+  # ---------------------------------------------------------------------------
+  deploy-hml:
+    name: Deploy HML (Homologacao)
+    needs: ci
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    environment: hml
+    steps:
+      - name: Configurar SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.HML_SSH_KEY }}" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          echo "${{ secrets.HML_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Deploy na VPS HML
+        run: |
+          ssh -i ~/.ssh/id_deploy "${{ secrets.HML_SSH_USER }}@${{ secrets.HML_SSH_HOST }}" \
+            "set -e; \
+             cd '${{ secrets.HML_APP_DIR }}'; \
+             git fetch --all; \
+             git reset --hard origin/develop; \
+             npm ci; \
+             npm run build; \
+             npm run db:migrate --if-present; \
+             pm2 reload ecosystem.config.js --update-env || pm2 start ecosystem.config.js"
+
+  # ---------------------------------------------------------------------------
+  # 3) Deploy PRD — somente branch master, com BACKUP do banco ANTES
+  # ---------------------------------------------------------------------------
+  deploy-prd:
+    name: Deploy PRD (Producao)
+    needs: ci
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    environment: prd
+    steps:
+      - name: Configurar SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.PRD_SSH_KEY }}" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          echo "${{ secrets.PRD_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      # Regra de Disaster Recovery: SEMPRE backup ANTES de deploy em PRD,
+      # e o backup NUNCA pode ficar so no mesmo servidor do banco (CLAUDE.md).
+      # Por isso: dump no host (restore rapido local) + copia OFF-SERVER como
+      # artifact do Actions. Flags identicos ao CLAUDE.md.
+      - name: Definir nome do backup
+        id: bk
+        run: echo "file=backup_$(date +%d_%m_%Y_%H_%M).sql" >> "$GITHUB_OUTPUT"
+
+      - name: Backup do banco no host (obrigatorio antes do PRD)
+        run: |
+          ssh -i ~/.ssh/id_deploy "${{ secrets.PRD_SSH_USER }}@${{ secrets.PRD_SSH_HOST }}" \
+            "set -e; \
+             mkdir -p ~/Documents/DB_backups; \
+             pg_dump '${{ secrets.PRD_DATABASE_URL }}' \
+               --no-owner --no-acl --clean --if-exists \
+               --file=\"\$HOME/Documents/DB_backups/${{ steps.bk.outputs.file }}\""
+
+      - name: Copiar backup para FORA do servidor do banco (regra DR)
+        run: |
+          scp -i ~/.ssh/id_deploy \
+            "${{ secrets.PRD_SSH_USER }}@${{ secrets.PRD_SSH_HOST }}:Documents/DB_backups/${{ steps.bk.outputs.file }}" \
+            "./${{ steps.bk.outputs.file }}"
+
+      - name: Reter backup off-server (artifact, 90 dias)
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-backup-prd-${{ steps.bk.outputs.file }}
+          path: ./${{ steps.bk.outputs.file }}
+          retention-days: 90
+
+      - name: Deploy na VPS PRD
+        run: |
+          ssh -i ~/.ssh/id_deploy "${{ secrets.PRD_SSH_USER }}@${{ secrets.PRD_SSH_HOST }}" \
+            "set -e; \
+             cd '${{ secrets.PRD_APP_DIR }}'; \
+             git fetch --all; \
+             git reset --hard origin/master; \
+             npm ci; \
+             npm run build; \
+             npm run db:migrate --if-present; \
+             pm2 reload ecosystem.config.js --update-env || pm2 start ecosystem.config.js"

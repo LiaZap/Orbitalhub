@@ -1,0 +1,18 @@
+name: connect-apps
+version: 2.0.0
+description: Integration skills for Orbital Hub external services — WhatsApp, Meta Ads, Bling ERP, Google Calendar/Gmail, Marketplaces, Pix, and integrations gallery.
+author: Orbital Hub
+provides_skills:
+  - whatsapp-setup
+  - whatsapp-send
+  - meta-ads-setup
+  - meta-ads-campaign
+  - bling-setup
+  - bling-sync
+  - google-calendar
+  - google-gmail
+  - marketplace-nuvemshop
+  - marketplace-mercadolivre
+  - marketplace-shopee
+  - pix-payments
+  - integrations-gallery

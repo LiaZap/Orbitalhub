@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(claude plugin:*)",
+      "Read(//c/Users/Paulo/.claude//**)",
+      "Read(//c/Users/Paulo/.claude/**)",
+      "WebFetch(domain:connect.composio.dev)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "Bash([ -d \"$skills_dir/$skill\" ])",
+      "Bash(cp -r 'C:/Users/Paulo/Documents/Orbital hub/awesome-claude-skills/composio-skills/__TRACKED_VAR__' 'C:/Users/Paulo/Documents/Orbital hub/.claude/skills/__TRACKED_VAR__')",
+      "Bash(claude mcp:*)"
+    ]
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "ruflo"
+  ]
+}

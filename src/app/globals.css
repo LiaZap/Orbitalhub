@@ -1,0 +1,293 @@
+@import "tailwindcss";
+
+/* Varre SO o codigo-fonte. Sem isto o Tailwind escaneia a raiz inteira do
+   projeto (docs, AGENTS.md, design_handoff) e gera utilitarios fantasma. */
+@source "../../src";
+
+/* ==========================================================================
+   TOKENS DE COR — fonte da verdade: docs/design-system.md (secao 1).
+   NUNCA hardcodar hex fora deste arquivo. Componentes consomem os tokens
+   via utilitarios Tailwind (bg-surface, text-txt-muted, border-borda...).
+   ========================================================================== */
+
+/* Tema ESCURO — padrao. NEUTRO premium (near-black sem navy) + azul royal
+   refinado no acento. Sidebar RECESSED (mais escura que o conteudo). */
+:root,
+[data-theme="escuro"] {
+  --bg-deep: #0d0e11;
+  --bg-surface: #16181d;
+  --bg-elevated: #202329;
+  --text-primary: #f2f3f5;
+  --text-soft: #c5c8cf;
+  --text-muted: #8b9099;
+  --text-faint: #585d67;
+  --violet-soft: #93b2ff;
+  --bubble-out: #1b2a49;
+  --border: rgba(255, 255, 255, 0.07);
+  --border-2: rgba(255, 255, 255, 0.09);
+  --border-3: rgba(255, 255, 255, 0.13);
+  --border-4: rgba(255, 255, 255, 0.2);
+  --hairline: rgba(255, 255, 255, 0.05);
+  --hairline-faint: rgba(255, 255, 255, 0.03);
+  --kanban-col: rgba(255, 255, 255, 0.03);
+  --primario: #4361ee;
+  --primario-hover: #5b74f5;
+  --texto-sobre-solido: #ffffff;
+  --sidebar-bg: #0a0b0d;
+}
+
+/* Tema CLARO — WARM NEUTRAL premium (off-white morno, cards brancos, texto
+   quase-preto morno) + acento MONOCROMATICO grafite (botoes/links escuros, sem
+   azul). O white-label de acento do Dono sobrescreve `--primario` por cima. */
+[data-theme="claro"] {
+  --bg-deep: #f4f2ee;
+  --bg-surface: #ffffff;
+  --bg-elevated: #efece6;
+  --text-primary: #1b1a16;
+  --text-soft: #423e35;
+  --text-muted: #726c60;
+  --text-faint: #a39c8e;
+  --violet-soft: #33302a;
+  --bubble-out: #ece7df;
+  --border: rgba(38, 32, 20, 0.1);
+  --border-2: rgba(38, 32, 20, 0.14);
+  --border-3: rgba(38, 32, 20, 0.2);
+  --border-4: rgba(38, 32, 20, 0.28);
+  --hairline: rgba(38, 32, 20, 0.08);
+  --hairline-faint: rgba(38, 32, 20, 0.05);
+  --kanban-col: rgba(38, 32, 20, 0.05);
+  --primario: #1f1d19;
+  --primario-hover: #38342c;
+  --texto-sobre-solido: #ffffff;
+  /* No claro a barra escura vira ILHA sobre o conteudo claro (contraste). */
+  --sidebar-bg: #141414;
+}
+
+/* Cores fixas — iguais nos dois temas. (--primario/-hover/--texto-sobre-solido
+   moram nos blocos de tema: grafite no claro, azul no escuro; white-label
+   sobrescreve inline. Cores de DADOS abaixo seguem coloridas — dao vida aos KPIs.) */
+:root {
+  --ciano: #4dd6e8;
+  --sucesso: #3ecf8e;
+  --sucesso-texto: #06261a;
+  --atencao: #f5b84d;
+  --erro: #f06a6a;
+
+  /* SIDEBAR — sempre escura (barra escura + conteudo claro/neutro). `--sidebar-bg`
+     mora nos blocos de TEMA: ilha #141414 no claro; recessed #0a0b0d no escuro
+     (mais escura que o conteudo). Estes tokens de texto valem nos dois. */
+  --sidebar-fg: #ededed;
+  --sidebar-fg-muted: #9a9a9e;
+  --sidebar-label: #6d6d72;
+  --sidebar-item-hover: rgba(255, 255, 255, 0.05);
+  --sidebar-item-active: rgba(255, 255, 255, 0.1);
+  --sidebar-border: rgba(255, 255, 255, 0.07);
+
+  --gradiente-marca: linear-gradient(135deg, #4361ee, #4dd6e8);
+  --gradiente-faturamento: linear-gradient(135deg, #3ecf8e, #4dd6e8);
+  --gradiente-ouro: linear-gradient(135deg, #f5b84d, #f0d48a);
+
+  --overlay-modal: rgba(8, 9, 12, 0.82);
+  --sombra-toast: 0 8px 28px rgba(0, 0, 0, 0.45);
+
+  /* Thumbs de criativo/produto sao placeholders com GRADIENTE ESCURO nos DOIS temas
+     (design_handoff/README.md, secao Assets). Por isso sao fixos: se usassem
+     --bg-elevated/--bg-deep, clareariam junto com o tema. Serao trocados por midia real. */
+  --thumb-base: #1d2338;
+  --thumb-fundo: #0b0e1a;
+
+  /* QR de pareamento: preto-no-branco FIXO nos dois temas (senao o leitor de
+     celular nao consegue ler o codigo). Nao usar tokens de tema aqui. */
+  --qr-fundo: #ffffff;
+  --qr-modulo: #0b0e1a;
+
+  /* Fundo do box da LOGO white-label. FIXO nos dois temas de proposito: a logo
+     enviada pode ser clara (comum, tema escuro e o padrao) ou escura, e o
+     espectador pode estar no tema claro (segue o navegador). Um cinza neutro
+     medio (L~0.17) da >= 4:1 contra branco E preto — a logo aparece sempre. */
+  --logo-fundo: #71747b;
+
+  /* Fundo da barra lateral (white-label). Padrao = a mesma superficie dos cards;
+     `data-sidebar` (por tema, abaixo) troca por uma paleta sancionada. var() e
+     lazy, entao segue --bg-surface do tema ativo quando nao ha override. */
+  --bg-sidebar: var(--bg-surface);
+}
+
+/* ==========================================================================
+   WHITE-LABEL POR TENANT — acento + fundo da sidebar (paletas SANCIONADAS,
+   nunca hex arbitrario). O layout marca <div data-acento data-sidebar> com o
+   tema do tenant (agencia define o padrao; o Dono sobrescreve). Contraste AA
+   garantido: cada acento carrega texto branco; cada sidebar fica na faixa de
+   luminancia do tema (texto do tema preserva contraste).
+   ========================================================================== */
+
+/* Acento (--primario) PRESET — cores escuras/saturadas, AA com texto branco
+   (>= 4.5:1). Acento LIVRE nao usa CSS: o AplicadorTema seta --primario/-hover/
+   --texto-sobre-solido inline (data-acento="custom"). */
+[data-acento="indigo"] { --primario: #5145cd; --primario-hover: #6355d8; }
+[data-acento="teal"] { --primario: #0d7d72; --primario-hover: #12968a; }
+[data-acento="violeta"] { --primario: #6d3fc4; --primario-hover: #7d4fd4; }
+[data-acento="carmim"] { --primario: #c0344a; --primario-hover: #d0455f; }
+/* "azul" (padrao) nao precisa de override — herda --primario base. */
+
+/* Fundo da sidebar — por tema (mantem contraste com o texto do tema). */
+[data-theme="escuro"] [data-sidebar="azulado"],
+[data-theme="escuro"][data-sidebar="azulado"] { --bg-sidebar: #0f1830; }
+[data-theme="claro"] [data-sidebar="azulado"],
+[data-theme="claro"][data-sidebar="azulado"] { --bg-sidebar: #eef3ff; }
+
+[data-theme="escuro"] [data-sidebar="grafite"],
+[data-theme="escuro"][data-sidebar="grafite"] { --bg-sidebar: #16171c; }
+[data-theme="claro"] [data-sidebar="grafite"],
+[data-theme="claro"][data-sidebar="grafite"] { --bg-sidebar: #f1f2f5; }
+
+[data-theme="escuro"] [data-sidebar="esverdeado"],
+[data-theme="escuro"][data-sidebar="esverdeado"] { --bg-sidebar: #0d1a16; }
+[data-theme="claro"] [data-sidebar="esverdeado"],
+[data-theme="claro"][data-sidebar="esverdeado"] { --bg-sidebar: #edf6f1; }
+/* "superficie" (padrao) nao precisa de override — herda --bg-surface. */
+
+/* ==========================================================================
+   BRIDGE PARA O TAILWIND — expoe os tokens como utilitarios.
+   ========================================================================== */
+
+@theme inline {
+  --color-deep: var(--bg-deep);
+  --color-surface: var(--bg-surface);
+  --color-sidebar: var(--bg-sidebar);
+  --color-elevated: var(--bg-elevated);
+
+  /* Sidebar escura fixa */
+  --color-sidebar-bg: var(--sidebar-bg);
+  --color-sidebar-fg: var(--sidebar-fg);
+  --color-sidebar-fg-muted: var(--sidebar-fg-muted);
+  --color-sidebar-label: var(--sidebar-label);
+  --color-sidebar-item-hover: var(--sidebar-item-hover);
+  --color-sidebar-item-active: var(--sidebar-item-active);
+  --color-sidebar-border: var(--sidebar-border);
+
+  --color-txt-primary: var(--text-primary);
+  --color-txt-soft: var(--text-soft);
+  --color-txt-muted: var(--text-muted);
+  --color-txt-faint: var(--text-faint);
+
+  --color-violet-soft: var(--violet-soft);
+  --color-bubble-out: var(--bubble-out);
+
+  --color-borda: var(--border);
+  --color-borda-2: var(--border-2);
+  --color-borda-3: var(--border-3);
+  --color-borda-4: var(--border-4);
+  --color-hairline: var(--hairline);
+  --color-hairline-faint: var(--hairline-faint);
+  --color-kanban: var(--kanban-col);
+
+  --color-logo-fundo: var(--logo-fundo);
+
+  --color-primario: var(--primario);
+  --color-primario-hover: var(--primario-hover);
+  --color-ciano: var(--ciano);
+  --color-sucesso: var(--sucesso);
+  --color-sucesso-texto: var(--sucesso-texto);
+  --color-atencao: var(--atencao);
+  --color-erro: var(--erro);
+  --color-sobre-solido: var(--texto-sobre-solido);
+
+  /* Tipografia: Space Grotesk (display) + Inter (corpo) — next/font */
+  --font-display: var(--fonte-display), "Space Grotesk", sans-serif;
+  --font-sans: var(--fonte-corpo), "Inter", sans-serif;
+
+  /* Radius: 12 cards · 8 botoes/inputs · 999 pills · 16 modais · 38 frames */
+  --radius-card: 12px;
+  --radius-controle: 8px;
+  --radius-modal: 16px;
+  --radius-pill: 999px;
+  --radius-frame: 38px;
+
+  --animate-rise: rise 0.35s ease-out both;
+  --animate-rise-rapido: rise 0.18s ease-out both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   BASE
+   ========================================================================== */
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  html[data-theme="claro"] {
+    color-scheme: light;
+  }
+
+  body {
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Foco de teclado ciano em TODOS os controles (design-system secao 3) */
+  :focus-visible {
+    outline: 2px solid var(--ciano);
+    outline-offset: 2px;
+  }
+
+  /* Numeros sempre alinhados em tabelas e KPIs */
+  table,
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Visibilidade por tema resolvida em CSS, nao em estado do React: o script
+     anti-flash ja definiu [data-theme] antes da 1a pintura, entao nao ha o
+     "pisca invertido" que existiria esperando a hidratacao. */
+  [data-theme="escuro"] .so-tema-claro,
+  [data-theme="claro"] .so-tema-escuro {
+    display: none;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--bg-elevated);
+    border-radius: 8px;
+    border: 2px solid var(--bg-deep);
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .nav-scroll::-webkit-scrollbar {
+    width: 4px;
+    height: 0;
+  }
+  .nav-scroll::-webkit-scrollbar-thumb {
+    border: none;
+    border-radius: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "key": "orbital-hub",
+  "label": "Orbital Hub",
+  "tokens": {
+    "marca": "#4DD6E8",
+    "marca-texto": "#0E6E7C"
+  },
+  "logo": { "tipo": "svg" },
+  "avisos": []
+}
